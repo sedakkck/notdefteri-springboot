@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Not Defteri</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; }
+        input, textarea { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+        button { padding: 10px 20px; cursor: pointer; }
+        li { background: #f2f2f2; margin: 8px 0; padding: 10px; border-radius: 5px; list-style: none; }
+    </style>
+</head>
+<body>
+<h1>📒 Not Defteri</h1>
+
+<input id="baslik" placeholder="Başlık">
+<textarea id="icerik" placeholder="Not içeriği" rows="3"></textarea>
+<button onclick="notEkle()">Kaydet</button>
+
+<h2>Kayıtlı Notlar</h2>
+<ul id="liste"></ul>
+
+<script>
+    async function notlariYukle() {
+        const cevap = await fetch('/api/notlar');
+        const notlar = await cevap.json();
+        document.getElementById('liste').innerHTML = notlar
+            .map(n => `<li><b>${n.baslik}</b><br>${n.icerik}</li>`)
+            .join('');
+    }
+
+    async function notEkle() {
+        const baslik = document.getElementById('baslik').value;
+        const icerik = document.getElementById('icerik').value;
+        if (!baslik) { alert('Başlık boş olamaz'); return; }
+
+        await fetch('/api/notlar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ baslik: baslik, icerik: icerik })
+        });
+
+        document.getElementById('baslik').value = '';
+        document.getElementById('icerik').value = '';
+        notlariYukle();
+    }
+
+    notlariYukle();
+</script>
+</body>
+</html>
